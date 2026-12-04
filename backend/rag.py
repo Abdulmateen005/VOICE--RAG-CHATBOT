@@ -3,20 +3,35 @@ from dotenv import load_dotenv
 load_dotenv()
 
 import chromadb
+from chromadb.utils.embedding_functions import DefaultEmbeddingFunction
 from langchain_community.document_loaders import PyPDFLoader
 from langchain_community.retrievers import BM25Retriever
 from langchain_text_splitters import RecursiveCharacterTextSplitter
-from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_chroma import Chroma
 from langchain_groq import ChatGroq
 from langchain_core.documents import Document
+from langchain_core.embeddings import Embeddings
 from langchain_core.messages import SystemMessage, HumanMessage, AIMessage
 
 MAX_HISTORY = 6
 TOP_K = 4
 RRF_K = 60  # standard constant for Reciprocal Rank Fusion
 
-embeddings = HuggingFaceEmbeddings(model_name="sentence-transformers/all-MiniLM-L6-v2")
+
+class ChromaEmbeddings(Embeddings):
+    """Chroma's bundled all-MiniLM-L6-v2 model, without PyTorch."""
+
+    def __init__(self):
+        self.fn = DefaultEmbeddingFunction()
+
+    def embed_documents(self, texts):
+        return [list(v) for v in self.fn(texts)]
+
+    def embed_query(self, text):
+        return list(self.fn([text])[0])
+
+
+embeddings = ChromaEmbeddings()
 llm = ChatGroq(model="openai/gpt-oss-120b", temperature=0.3)
 chroma_client = chromadb.PersistentClient(path="data/chroma")
 

@@ -8,8 +8,6 @@ langchain-community
 langchain-core
 langchain-groq
 langchain-chroma
-langchain-huggingface
 langchain-text-splitters
 chromadb
 pypdf
-sentence-transformers
