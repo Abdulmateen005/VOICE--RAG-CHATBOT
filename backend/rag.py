@@ -25,10 +25,10 @@ class ChromaEmbeddings(Embeddings):
         self.fn = DefaultEmbeddingFunction()
 
     def embed_documents(self, texts):
-        return [list(v) for v in self.fn(texts)]
+        return [[float(x) for x in v] for v in self.fn(texts)]
 
     def embed_query(self, text):
-        return list(self.fn([text])[0])
+        return [float(x) for x in self.fn([text])[0]]
 
 
 embeddings = ChromaEmbeddings()
